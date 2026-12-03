@@ -59,6 +59,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
             }
         }
+        System.out.println("===== JWT DEBUG =====");
+        System.out.println("Request: " + request.getRequestURI());
+
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth != null) {
+            System.out.println("Authenticated: " + auth.isAuthenticated());
+            System.out.println("Authorities: " + auth.getAuthorities());
+            System.out.println("Principal: " + auth.getName());
+        } else {
+            System.out.println("Authentication is NULL");
+        }
+
+        System.out.println("=====================");
 
         filterChain.doFilter(request, response);
     }
