@@ -89,6 +89,26 @@ public class SecurityConfig {
                         "/api/providers/profile"
                 ).hasRole("PROVIDER")
 
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/bookings"
+                ).hasRole("USER")
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/bookings/my"
+                ).hasRole("USER")
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/bookings/provider"
+                ).hasRole("PROVIDER")
+
+                .requestMatchers(
+                        HttpMethod.PUT,
+                        "/api/bookings/*/cancel"
+                ).hasAnyRole("USER", "PROVIDER")
+
                 .anyRequest().authenticated()
             )
 
