@@ -5,11 +5,15 @@ import com.example.serveease.filter.JwtAuthenticationFilter;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -18,7 +22,8 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
@@ -34,9 +39,34 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
+
                 .requestMatchers("/api/health/**").permitAll()
+
                 .requestMatchers("/api/auth/register").permitAll()
                 .requestMatchers("/api/auth/login").permitAll()
+
+                .requestMatchers("/api/categories/**").permitAll()
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/providers/me"
+                ).hasRole("PROVIDER")
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/providers"
+                ).permitAll()
+
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/providers/profile"
+                ).hasRole("PROVIDER")
+
+                .requestMatchers(
+                        HttpMethod.PUT,
+                        "/api/providers/profile"
+                ).hasRole("PROVIDER")
+
                 .anyRequest().authenticated()
             )
 
@@ -53,4 +83,3 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
-
