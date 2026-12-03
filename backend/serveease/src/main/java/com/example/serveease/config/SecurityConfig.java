@@ -1,4 +1,3 @@
-
 package com.example.serveease.config;
 
 import com.example.serveease.filter.JwtAuthenticationFilter;
@@ -43,15 +42,22 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 .requestMatchers("/api/health/**").permitAll()
-
-
                 .requestMatchers("/error").permitAll()
 
+                // Authentication
                 .requestMatchers("/api/auth/register").permitAll()
                 .requestMatchers("/api/auth/login").permitAll()
 
-                .requestMatchers("/api/categories/**").permitAll()
+                // Admin
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
+                // Public category viewing
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/categories/**"
+                ).permitAll()
+
+                // Public provider viewing
                 .requestMatchers(
                         HttpMethod.GET,
                         "/api/providers"
@@ -62,6 +68,7 @@ public class SecurityConfig {
                         "/api/providers/*/slots"
                 ).permitAll()
 
+                // Provider availability
                 .requestMatchers(
                         HttpMethod.GET,
                         "/api/providers/availability/me"
@@ -77,6 +84,7 @@ public class SecurityConfig {
                         "/api/providers/availability/*"
                 ).hasRole("PROVIDER")
 
+                // Provider profile
                 .requestMatchers(
                         HttpMethod.GET,
                         "/api/providers/me"
@@ -92,6 +100,7 @@ public class SecurityConfig {
                         "/api/providers/profile"
                 ).hasRole("PROVIDER")
 
+                // Bookings
                 .requestMatchers(
                         HttpMethod.POST,
                         "/api/bookings"
@@ -112,21 +121,23 @@ public class SecurityConfig {
                         "/api/bookings/*/cancel"
                 ).hasAnyRole("USER", "PROVIDER")
 
+                // RAG document management
                 .requestMatchers(
-                HttpMethod.POST,
-                "/api/rag/documents"
-                ).hasRole("PROVIDER")
+                        HttpMethod.POST,
+                        "/api/rag/documents"
+                ).hasAnyRole("PROVIDER", "ADMIN")
 
                 .requestMatchers(
                         HttpMethod.GET,
                         "/api/rag/documents"
-                ).hasRole("PROVIDER")
+                ).hasAnyRole("PROVIDER", "ADMIN")
 
                 .requestMatchers(
                         HttpMethod.DELETE,
                         "/api/rag/documents/*"
-                ).hasRole("PROVIDER")
+                ).hasAnyRole("PROVIDER", "ADMIN")
 
+                // RAG chat
                 .requestMatchers(
                         HttpMethod.POST,
                         "/api/rag/chat"
