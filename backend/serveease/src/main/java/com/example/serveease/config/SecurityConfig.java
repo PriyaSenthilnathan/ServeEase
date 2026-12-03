@@ -5,6 +5,7 @@ import com.example.serveease.filter.JwtAuthenticationFilter;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 import org.springframework.http.HttpMethod;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -24,6 +25,7 @@ public class SecurityConfig {
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter) {
+
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
@@ -49,13 +51,33 @@ public class SecurityConfig {
 
                 .requestMatchers(
                         HttpMethod.GET,
-                        "/api/providers/me"
+                        "/api/providers"
+                ).permitAll()
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/providers/*/slots"
+                ).permitAll()
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/providers/availability/me"
+                ).hasRole("PROVIDER")
+
+                .requestMatchers(
+                        HttpMethod.PUT,
+                        "/api/providers/availability"
+                ).hasRole("PROVIDER")
+
+                .requestMatchers(
+                        HttpMethod.DELETE,
+                        "/api/providers/availability/*"
                 ).hasRole("PROVIDER")
 
                 .requestMatchers(
                         HttpMethod.GET,
-                        "/api/providers"
-                ).permitAll()
+                        "/api/providers/me"
+                ).hasRole("PROVIDER")
 
                 .requestMatchers(
                         HttpMethod.POST,
