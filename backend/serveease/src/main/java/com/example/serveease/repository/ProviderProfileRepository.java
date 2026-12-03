@@ -1,4 +1,3 @@
-
 package com.example.serveease.repository;
 
 import com.example.serveease.model.ProviderProfile;
@@ -18,5 +17,6 @@ public interface ProviderProfileRepository
     List<ProviderProfile> findByActiveTrue();
 
     List<ProviderProfile> findByCategoryIdAndActiveTrue(
-            String categoryId);
+            String categoryId
+    );
 }
