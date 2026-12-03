@@ -1,122 +1,264 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { useEffect, useState } from 'react';
+
+import API from './services/api';
+import Categories from './components/Categories';
+import Providers from './components/Providers';
+import { useAuth } from './context/AuthContext';
+import Auth from './components/Auth';
+import MyBookings from './components/MyBookings';
+import ProviderAvailability from './components/ProviderAvailability';
+import AdminPanel from './components/AdminPanel';
+import ChatAssistant from './components/ChatAssistant';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [categories, setCategories] = useState([]);
+  const [providers, setProviders] = useState([]);
+
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
+  const [searchInput, setSearchInput] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const { user, logout, loading: authLoading } = useAuth();
+  const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [categoryResponse, providerResponse] = await Promise.all([
+          API.get('/categories'),
+          API.get('/providers')
+        ]);
+
+        setCategories(categoryResponse.data);
+        setProviders(providerResponse.data);
+      } catch (error) {
+        console.error('Error loading search data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const suggestions = searchInput.trim()
+    ? [
+      ...categories
+        .filter(category =>
+          category.name.toLowerCase().includes(searchInput.trim().toLowerCase())
+        )
+        .map(category => ({
+          type: 'category',
+          id: category.id,
+          name: category.name
+        })),
+
+      ...providers
+        .filter(provider =>
+          provider.businessName?.toLowerCase().includes(searchInput.trim().toLowerCase())
+        )
+        .map(provider => ({
+          type: 'provider',
+          id: provider.id,
+          name: provider.businessName
+        }))
+    ].slice(0, 6)
+    : [];
+
+  const handleSuggestionClick = (suggestion) => {
+    if (suggestion.type === 'category') {
+      setSelectedCategoryId(suggestion.id);
+      setSearchTerm('');
+    } else {
+      setSelectedCategoryId(null);
+      setSearchTerm(suggestion.name);
+    }
+
+    setSearchInput(suggestion.name);
+    setShowSuggestions(false);
+  };
+
+  const handleInputChange = (event) => {
+    setSearchInput(event.target.value);
+    setSearchTerm('');
+    setSelectedCategoryId(null);
+    setShowSuggestions(true);
+  };
+
+  const handleSearch = () => {
+    setSearchTerm(searchInput.trim());
+    setSelectedCategoryId(null);
+    setShowSuggestions(false);
+  };
+
+  const handleCategorySelect = (categoryId) => {
+    setSelectedCategoryId(categoryId);
+    setSearchTerm('');
+
+    if (categoryId === null) {
+      setSearchInput('');
+    } else {
+      const category = categories.find(
+        item => String(item.id) === String(categoryId)
+      );
+      setSearchInput(category?.name || '');
+    }
+
+    setShowSuggestions(false);
+  };
+
+  const clearFilters = () => {
+    setSelectedCategoryId(null);
+    setSearchTerm('');
+    setSearchInput('');
+    setShowSuggestions(false);
+  };
+
+  const hasActiveFilter =
+    searchInput.trim() !== '' ||
+    searchTerm !== '' ||
+    selectedCategoryId !== null;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <header className="navbar">
+        <h2 className="logo">ServeEase</h2>
 
-      <div className="ticks"></div>
+        <div className="nav-actions">
+          {authLoading ? (
+            <span>Loading...</span>
+          ) : user ? (
+            <>
+              <span className="welcome-user">
+                Welcome, {user.name}
+              </span>
+              <button className="login-btn" onClick={logout}>
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="login-btn"
+                onClick={() => {
+                  setAuthMode('login');
+                  setShowAuth(true);
+                }}
+              >
+                Login
+              </button>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+              <button
+                className="register-btn"
+                onClick={() => {
+                  setAuthMode('register');
+                  setShowAuth(true);
+                }}
+              >
+                Register
+              </button>
+            </>
+          )}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <main className="main-content">
+        <section className="welcome-section">
+          <h1>Find the right help for your home.</h1>
+          <p>Book trusted service providers for your everyday needs.</p>
+
+          <div className="search-container">
+            <div className="search-box">
+              <input
+                type="text"
+                placeholder="What service are you looking for?"
+                value={searchInput}
+                onChange={handleInputChange}
+                onFocus={() => setShowSuggestions(true)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter') {
+                    handleSearch();
+                  }
+                  if (event.key === 'Escape') {
+                    setShowSuggestions(false);
+                  }
+                }}
+              />
+
+              <button type="button" onClick={handleSearch}>
+                Search
+              </button>
+            </div>
+
+            {showSuggestions && searchInput.trim() && (
+              <div className="suggestions-dropdown">
+                {suggestions.length > 0 ? (
+                  suggestions.map(suggestion => (
+                    <div
+                      className="suggestion-item"
+                      key={`${suggestion.type}-${suggestion.id}`}
+                      onClick={() => handleSuggestionClick(suggestion)}
+                    >
+                      <span className="suggestion-icon">
+                        {suggestion.type === 'category' ? '⌕' : '♙'}
+                      </span>
+
+                      <div>
+                        <p>{suggestion.name}</p>
+                        <small>
+                          {suggestion.type === 'category'
+                            ? 'Service category'
+                            : 'Service provider'}
+                        </small>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="no-suggestions">
+                    No matching services or providers found.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {!hasActiveFilter && (
+          <Categories
+            selectedCategoryId={selectedCategoryId}
+            onCategorySelect={handleCategorySelect}
+          />
+        )}
+
+        <Providers
+          selectedCategoryId={selectedCategoryId}
+          searchTerm={searchTerm}
+          hasActiveFilter={hasActiveFilter}
+          onClearFilters={clearFilters}
+        />
+
+        {user?.role === 'USER' && (
+          <MyBookings />
+        )}
+
+        {user?.role === 'USER' && <ChatAssistant />}
+
+        {user?.role === 'PROVIDER' && (
+          <ProviderAvailability />
+        )}
+
+        {user?.role === 'ADMIN' && <AdminPanel />}
+
+      </main>
+      {showAuth && (
+        <Auth
+          initialMode={authMode}
+          onClose={() => setShowAuth(false)}
+        />
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;

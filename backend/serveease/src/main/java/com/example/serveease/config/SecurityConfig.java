@@ -1,3 +1,4 @@
+
 package com.example.serveease.config;
 
 import com.example.serveease.filter.JwtAuthenticationFilter;
@@ -17,6 +18,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
+
 @Configuration
 public class SecurityConfig {
 
@@ -33,6 +40,8 @@ public class SecurityConfig {
             throws Exception {
 
         http
+            .cors(cors -> {})
+
             .csrf(AbstractHttpConfigurer::disable)
 
             .sessionManagement(session -> session
@@ -53,94 +62,94 @@ public class SecurityConfig {
 
                 // Public category viewing
                 .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/categories/**"
+                    HttpMethod.GET,
+                    "/api/categories/**"
                 ).permitAll()
 
                 // Public provider viewing
                 .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/providers"
+                    HttpMethod.GET,
+                    "/api/providers"
                 ).permitAll()
 
                 .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/providers/*/slots"
+                    HttpMethod.GET,
+                    "/api/providers/*/slots"
                 ).permitAll()
 
                 // Provider availability
                 .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/providers/availability/me"
+                    HttpMethod.GET,
+                    "/api/providers/availability/me"
                 ).hasRole("PROVIDER")
 
                 .requestMatchers(
-                        HttpMethod.PUT,
-                        "/api/providers/availability"
+                    HttpMethod.PUT,
+                    "/api/providers/availability"
                 ).hasRole("PROVIDER")
 
                 .requestMatchers(
-                        HttpMethod.DELETE,
-                        "/api/providers/availability/*"
+                    HttpMethod.DELETE,
+                    "/api/providers/availability/*"
                 ).hasRole("PROVIDER")
 
                 // Provider profile
                 .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/providers/me"
+                    HttpMethod.GET,
+                    "/api/providers/me"
                 ).hasRole("PROVIDER")
 
                 .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/providers/profile"
+                    HttpMethod.POST,
+                    "/api/providers/profile"
                 ).hasRole("PROVIDER")
 
                 .requestMatchers(
-                        HttpMethod.PUT,
-                        "/api/providers/profile"
+                    HttpMethod.PUT,
+                    "/api/providers/profile"
                 ).hasRole("PROVIDER")
 
                 // Bookings
                 .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/bookings"
+                    HttpMethod.POST,
+                    "/api/bookings"
                 ).hasRole("USER")
 
                 .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/bookings/my"
+                    HttpMethod.GET,
+                    "/api/bookings/my"
                 ).hasRole("USER")
 
                 .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/bookings/provider"
+                    HttpMethod.GET,
+                    "/api/bookings/provider"
                 ).hasRole("PROVIDER")
 
                 .requestMatchers(
-                        HttpMethod.PUT,
-                        "/api/bookings/*/cancel"
+                    HttpMethod.PUT,
+                    "/api/bookings/*/cancel"
                 ).hasAnyRole("USER", "PROVIDER")
 
                 // RAG document management
                 .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/rag/documents"
+                    HttpMethod.POST,
+                    "/api/rag/documents"
                 ).hasAnyRole("PROVIDER", "ADMIN")
 
                 .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/rag/documents"
+                    HttpMethod.GET,
+                    "/api/rag/documents"
                 ).hasAnyRole("PROVIDER", "ADMIN")
 
                 .requestMatchers(
-                        HttpMethod.DELETE,
-                        "/api/rag/documents/*"
+                    HttpMethod.DELETE,
+                    "/api/rag/documents/*"
                 ).hasAnyRole("PROVIDER", "ADMIN")
 
                 // RAG chat
                 .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/rag/chat"
+                    HttpMethod.POST,
+                    "/api/rag/chat"
                 ).hasRole("USER")
 
                 .anyRequest().authenticated()
@@ -152,6 +161,33 @@ public class SecurityConfig {
             );
 
         return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(
+            List.of("http://localhost:5173")
+        );
+
+        configuration.setAllowedMethods(
+            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        );
+
+        configuration.setAllowedHeaders(
+            List.of("Authorization", "Content-Type")
+        );
+
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source =
+            new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
     }
 
     @Bean
