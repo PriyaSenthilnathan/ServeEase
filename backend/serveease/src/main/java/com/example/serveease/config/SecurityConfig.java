@@ -44,6 +44,9 @@ public class SecurityConfig {
 
                 .requestMatchers("/api/health/**").permitAll()
 
+
+                .requestMatchers("/error").permitAll()
+
                 .requestMatchers("/api/auth/register").permitAll()
                 .requestMatchers("/api/auth/login").permitAll()
 
@@ -108,6 +111,26 @@ public class SecurityConfig {
                         HttpMethod.PUT,
                         "/api/bookings/*/cancel"
                 ).hasAnyRole("USER", "PROVIDER")
+
+                .requestMatchers(
+                HttpMethod.POST,
+                "/api/rag/documents"
+                ).hasRole("PROVIDER")
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/rag/documents"
+                ).hasRole("PROVIDER")
+
+                .requestMatchers(
+                        HttpMethod.DELETE,
+                        "/api/rag/documents/*"
+                ).hasRole("PROVIDER")
+
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/rag/chat"
+                ).hasRole("USER")
 
                 .anyRequest().authenticated()
             )
